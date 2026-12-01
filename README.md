@@ -2,150 +2,147 @@
 
 **Intelligent Disaster Response & Relief Coordination**
 
-## Problem Statement
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-resqnet--six.vercel.app-blue)](https://resqnet-six.vercel.app)
 
-Disaster response often requires separate reports from citizens and teams to be coordinated quickly across rescue assignments, shelters, hospitals, road conditions, and available resources. RESQNET provides a shared operational interface for reporting emergencies, tracking response, assigning rescue teams, monitoring capacity, and updating routes as conditions change.
+RESQNET is a web platform that brings citizens, rescue teams and government authorities onto one shared screen during a disaster, so emergencies can be reported, prioritized, assigned and tracked quickly.
+
+## Problem
+
+During a disaster, reports from citizens and field teams arrive separately, while decisions about rescue assignments, shelters, hospitals, road conditions and resources must be made together and fast. RESQNET provides one operational interface to report emergencies, track the response, assign rescue teams, monitor capacity and update routes as conditions change.
 
 ## Who Uses It
 
-- **Citizen** — submits one-click SOS requests or detailed reports, shares locations, tracks active incidents, sends updates, and edits or removes reports before assignment.
-- **Rescue Team** — views assigned incidents, follows response plans, updates incident status and location, reports road conditions, and submits field updates.
-- **Government Authority** — monitors all incidents and facilities, assigns teams manually or with AI assistance, manages operational capacity, views response plans, and runs demo simulations.
+| Role | What they can do |
+|---|---|
+| **Citizen** | Send a one-click SOS or a detailed report, share location, track incidents, post updates, and edit or remove a report before a team is assigned |
+| **Rescue Team** | View assigned incidents, follow response plans, update status and location, report road conditions and send field updates |
+| **Government Authority** | Monitor all incidents and facilities, assign teams manually or with AI assistance, manage capacity, review response plans and run demo simulations |
 
-The app uses demo identities and does not require account registration. A rescue team member selects a seeded rescue team after entering the Rescue Team portal.
+The app uses demo identities and needs no account registration. Rescue team members choose a pre-loaded team after entering the Rescue Team portal.
 
-## Features
+## Key Features
 
-- **Role-based portals** — provides separate Citizen, Rescue Team, and Government Authority experiences.
-- **One-click SOS** — captures the browser location when available and submits an immediate rescue request.
-- **Detailed incident reporting** — supports emergency type, affected people, children, elderly, injuries, medical condition, message, location, and image upload.
-- **Missing-person reporting** — accepts person details, last known location, identifying information, and links the report to an SOS incident.
-- **Incident editing and cancellation** — citizens can edit or delete reports until rescue-team assignment or resolution.
-- **Live incident timelines** — records and displays SOS, citizen, rescue-team, authority, and AI-engine updates.
-- **Deterministic priority assessment** — calculates incident priority from emergency type, medical state, affected people, vulnerable individuals, injuries, urgency, and waiting time.
-- **Automatic and manual team assignment** — identifies the nearest available rescue team or lets an authority select a team and add instructions.
-- **Response-plan generation** — creates a route and explanation when a rescue team is assigned.
-- **Dynamic route replanning** — generates an alternative response route when a reported road becomes blocked or unsafe.
-- **Interactive disaster map** — shows SOS incidents, teams, shelters, hospitals, missing persons, and road conditions using Leaflet.
-- **Road-condition reporting** — rescue teams and demo actions can report clear, damaged, flooded, unsafe, or blocked roads.
-- **Shelter capacity monitoring** — displays and updates shelter capacity and occupancy.
-- **Hospital capacity monitoring** — displays and updates bed and ICU availability.
-- **Resource inventory** — shows total, available, assigned, and unavailable emergency resources.
-- **AI recommendations** — recommends rescue teams, hospitals, and shelter allocations and provides a decision explanation.
-- **Real-time Supabase subscriptions** — refreshes displayed tables when database records change.
-- **Government command center** — summarizes active incidents, priorities, teams, capacity, blocked roads, affected people, and system events.
-- **Rescue-team status updates** — supports team status and current location changes.
-- **Demo simulation controls** — can generate critical SOS cases, road blockages, missing-person reports, capacity changes, and other operational events.
-- **Notifications and system-event audit log** — stores actor notifications and timestamped operational events.
+**Reporting**
+- One-click SOS that captures the browser location when available
+- Detailed reports: emergency type, people affected, children, elderly, injuries, medical condition, message, location and image upload
+- Missing-person reports linked to an SOS incident
+- Edit or cancel a report until a team is assigned or the case is resolved
+- Live incident timelines showing updates from citizens, teams, authorities and the AI engine
+
+**Decision support**
+- Priority scoring based on emergency type, medical state, people affected, vulnerable individuals, injuries, urgency and waiting time
+- Automatic assignment of the nearest available rescue team, or manual assignment with instructions
+- Response-plan and route generation with an explanation
+- Automatic route re-planning when a road is reported blocked or unsafe
+- AI recommendations for rescue teams, hospitals and shelter allocation, with a decision explanation
+
+**Situational awareness**
+- Interactive Leaflet map of incidents, teams, shelters, hospitals, missing persons and road conditions
+- Road-condition reports (clear, damaged, flooded, unsafe, blocked)
+- Shelter capacity, hospital bed and ICU availability, and emergency resource inventory
+- Government command center summarizing incidents, priorities, teams, capacity, blocked roads and affected people
+- Real-time updates through Supabase subscriptions
+- Notifications and a timestamped system-event audit log
+- Demo simulation controls for critical SOS cases, road blockages, missing-person reports and capacity changes
 
 ## How It Works
 
-1. A user selects Citizen, Rescue Team, or Government Authority on the portal selector.
-2. The selected role is stored in an in-browser demo session. Citizen and authority sessions use demo actor IDs, while rescue-team users select a team from the database.
-3. Citizens submit an SOS or detailed report. The application calculates a priority and inserts the incident into `sos_reports`; it also creates an initial `sos_updates` entry, a system event, and an authority notification.
-4. The app attempts to assign the nearest available rescue team. If successful, it creates a `rescue_team_assignments` record, updates the SOS and team status, generates a response plan and route, and creates notifications.
-5. Rescue teams receive assigned incidents, update status and location, send field updates, and report road conditions.
-6. Government authorities can monitor the shared data, assign teams, update shelter and hospital capacity, review AI decisions, and remove completed incidents.
-7. Supabase Realtime subscriptions refresh portal data automatically. When a blocking road is reported, existing active routes are checked and affected plans are updated with alternative routes.
+1. A user picks Citizen, Rescue Team or Government Authority on the portal selector. The role is kept in an in-browser demo session.
+2. A citizen submits an SOS or detailed report. The app calculates its priority and saves it to `sos_reports`, with an initial timeline entry, a system event and an authority notification.
+3. The app tries to assign the nearest available rescue team. On success it creates an assignment, updates the SOS and team status, generates a response route and sends notifications.
+4. Rescue teams update status and location, send field updates and report road conditions.
+5. Authorities monitor shared data, assign teams, update shelter and hospital capacity, review AI decisions and close completed incidents.
+6. Realtime subscriptions refresh every portal automatically. When a blocking road is reported, active routes are checked and affected plans get alternative routes.
 
 ## Database
 
-The database is defined in `supabase/migrations/20260919030248_resqnet_schema.sql` and seeded in `supabase/migrations/20260919030313_resqnet_seed.sql`. Tables use Supabase Row-Level Security and public anonymous/authenticated CRUD policies because this version uses demo identities rather than Supabase user accounts.
+Schema: `supabase/migrations/20260919030248_resqnet_schema.sql`. Seed data: `supabase/migrations/20260919030313_resqnet_seed.sql`. Tables use Row-Level Security with open policies, because this version uses demo identities instead of user accounts.
 
-- `sos_reports` — citizen and authority incident records, including location, affected-person counts, medical condition, priority, status, and assigned team.
-- `sos_updates` — chronological timeline entries for SOS creation, status changes, citizen updates, team field updates, assignments, and replanning.
-- `missing_person_reports` — missing or found-person details linked to an SOS report.
-- `road_reports` — road name, location, condition, description, reporter, confidence, and image metadata.
-- `rescue_teams` — team identifier, name, location, status, and available equipment.
-- `rescue_team_assignments` — links a rescue team to an SOS report and stores assignment status and instructions.
-- `shelters` — shelter names, coordinates, capacity, occupied places, available places, and status.
-- `hospitals` — hospital names and coordinates plus bed, occupied-bed, available-bed, ICU, and emergency capacity data.
-- `resources` — inventory totals and available, assigned, and unavailable counts for operational resource types.
-- `response_plans` — AI or authority-generated response routes and destinations for assigned SOS incidents.
-- `disaster_state` — current disaster type, severity, status, affected boundary, and summary.
-- `notifications` — per-actor messages for new incidents, assignments, status changes, road reports, and replanning.
-- `system_events` — audit events for SOS submissions, assignments, replanning, status changes, simulations, and AI decisions.
+| Table | Purpose |
+|---|---|
+| `sos_reports` | Incident records: location, people affected, medical condition, priority, status, assigned team |
+| `sos_updates` | Timeline of creation, status changes, updates, assignments and re-planning |
+| `missing_person_reports` | Missing or found person details linked to an SOS |
+| `road_reports` | Road name, location, condition, description, reporter, confidence |
+| `rescue_teams` | Team name, location, status, equipment |
+| `rescue_team_assignments` | Links a team to an SOS, with status and instructions |
+| `shelters` | Shelter location, capacity, occupied and available places |
+| `hospitals` | Location, beds, ICU and emergency capacity |
+| `resources` | Inventory totals, available, assigned and unavailable counts |
+| `response_plans` | Generated routes and destinations for assigned incidents |
+| `disaster_state` | Current disaster type, severity, status, boundary and summary |
+| `notifications` | Per-user messages for incidents, assignments and road reports |
+| `system_events` | Audit log of submissions, assignments, re-planning and AI decisions |
 
 ## Tech Stack
 
-- React 18
-- TypeScript
-- Vite 5
-- Tailwind CSS 3
-- Supabase JavaScript client and Supabase/Postgres
-- Leaflet and React Leaflet
-- Recharts
-- Lucide React
-- ESLint
+React 18, TypeScript, Vite 5, Tailwind CSS 3, Supabase (client and Postgres), Leaflet and React Leaflet, Recharts, Lucide React, ESLint
 
 ## Project Structure
 
-- `src/App.tsx` — top-level portal routing and session provider.
-- `src/main.tsx` — React application entry point.
-- `src/index.css` — global Tailwind and application styles.
-- `src/components/` — shared layout, UI controls, portal selector, and Leaflet disaster map components.
-- `src/portals/CitizenPortal.tsx` — citizen dashboard, reporting, incident details, and response tracking.
-- `src/portals/RescueTeamPortal.tsx` — team selection, assignments, field actions, status updates, and road reports.
-- `src/portals/GovernmentPortal.tsx` — command center, live map, incident management, capacity pages, AI decisions, and demo simulation.
-- `src/lib/actions.ts` — Supabase write operations and operational workflows.
-- `src/lib/aiEngine.ts` — priority scoring, team and facility recommendations, road routing, and replanning checks.
-- `src/lib/hooks.ts` — realtime Supabase data hooks for tables used by the portals.
-- `src/lib/session.tsx` — in-browser demo portal session context.
-- `src/lib/supabase.ts` — Supabase client initialization.
-- `src/lib/types.ts` — shared TypeScript domain types.
-- `src/lib/constants.ts` — application option lists and display helpers.
-- `supabase/migrations/` — database schema, policies, indexes, and seeded demo data.
-- `package.json` — npm scripts and dependencies.
-- `vite.config.ts` — Vite configuration.
-- `tailwind.config.js` — Tailwind CSS configuration.
-- `eslint.config.js` — ESLint configuration.
+```
+src/
+  App.tsx                      portal routing and session provider
+  main.tsx                     application entry point
+  index.css                    global Tailwind and app styles
+  components/                  layout, UI controls, portal selector, Leaflet map
+  portals/
+    CitizenPortal.tsx          reporting, incident details, response tracking
+    RescueTeamPortal.tsx       assignments, field actions, status, road reports
+    GovernmentPortal.tsx       command center, map, incidents, capacity, AI decisions, simulation
+  lib/
+    actions.ts                 Supabase write operations and workflows
+    aiEngine.ts                priority scoring, recommendations, routing, re-planning
+    hooks.ts                   realtime Supabase data hooks
+    session.tsx                demo portal session context
+    supabase.ts                Supabase client setup
+    types.ts                   shared TypeScript types
+    constants.ts               option lists and display helpers
+supabase/migrations/           schema, policies, indexes, seed data
+```
 
-## How to Run Locally
-
-1. Install Node.js and npm.
-2. Clone the repository:
+## Run Locally
 
 ```bash
 git clone https://github.com/samara2006-git/RESQNET.git
 cd RESQNET
-```
-
-3. Install dependencies:
-
-```bash
 npm install
 ```
 
-4. Create a `.env` file in the project root and provide the environment variables listed below.
-5. Start the Vite development server:
+Create a `.env` file in the project root:
+
+```
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+Then start the app:
 
 ```bash
 npm run dev
 ```
 
-6. Open the local URL printed by Vite.
-
-Available package scripts:
-
-- `npm run dev` — start the development server.
-- `npm run build` — create a production build.
-- `npm run lint` — run ESLint across the project.
-- `npm run preview` — preview the production build locally.
-- `npm run typecheck` — run the TypeScript compiler without emitting files.
-
-## Environment Variables
-
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build |
+| `npm run typecheck` | Type-check without emitting files |
 
 ## Live Demo
 
-[https://resqnet-six.vercel.app](https://resqnet-six.vercel.app)
+https://resqnet-six.vercel.app
 
 ## Future Improvements
 
-- Add authenticated Supabase accounts and strict role-based database policies instead of demo identities.
-- Replace the fixed road graph and coordinate estimates with real navigation or routing APIs and live geospatial data.
-- Add image storage through Supabase Storage instead of storing uploaded image data URLs in report records.
-- Add push notifications or SMS alerts for new assignments and critical incidents.
-- Expand capacity and resource management with full assignment, restocking, and audit workflows.
+- Authenticated Supabase accounts with strict role-based database policies instead of demo identities
+- Real navigation or routing APIs and live geospatial data in place of the fixed road graph
+- Supabase Storage for images instead of storing image data URLs in report records
+- Push or SMS alerts for new assignments and critical incidents
+- Fuller capacity and resource management with assignment, restocking and audit workflows
+
+## Team
+
+- samara2006-git
+- Yanduru Swathi (github.com/yanduruswathi)
